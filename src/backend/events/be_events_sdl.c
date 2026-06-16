@@ -52,6 +52,50 @@ void BE_ST_SetAppQuitCallback(void (*funcPtr)(void))
 	g_sdlAppQuitCallback = funcPtr;
 }
 
+// Ouya: analog-stick "soft 4-way" dominance. We remember each axis' last raw value
+// so that, when a stick is pushed clearly along one cardinal direction, the weaker
+// perpendicular axis is treated as centered. This lets the player e.g. crouch by
+// pushing down even while the stick drifts sideways (BioMenace can't crouch-walk),
+// while still allowing deliberate diagonals. Only affects analog sticks, not the D-pad.
+static int g_sdlLastAxisRawVal[BE_ST_CTRL_AXIS_MAX];
+
+static void BEL_ST_HandleControllerAxisWithDominance(int axis)
+{
+	int axisVal = g_sdlLastAxisRawVal[axis];
+
+	int partner = -1;
+	switch (axis)
+	{
+	case BE_ST_CTRL_AXIS_LX: partner = BE_ST_CTRL_AXIS_LY; break;
+	case BE_ST_CTRL_AXIS_LY: partner = BE_ST_CTRL_AXIS_LX; break;
+	case BE_ST_CTRL_AXIS_RX: partner = BE_ST_CTRL_AXIS_RY; break;
+	case BE_ST_CTRL_AXIS_RY: partner = BE_ST_CTRL_AXIS_RX; break;
+	default: break;
+	}
+	if (partner >= 0)
+	{
+		int a = abs(axisVal), b = abs(g_sdlLastAxisRawVal[partner]);
+		// If the perpendicular axis clearly dominates (>~1.3x), suppress this one.
+		if (b * 10 > a * 13)
+			axisVal = 0;
+	}
+
+	int side = (axisVal < 0) ? 0 : 1;
+	BEL_ST_AltControlScheme_HandleEntry(
+		&g_sdlControllerMappingActualCurr->paxes[axis][1 - side],
+		0,
+		&g_sdlInputbindStates.paxes[axis][1 - side]);
+	if (!BEL_ST_AltControlScheme_HandleEntry(
+		&g_sdlControllerMappingActualCurr->paxes[axis][side],
+		abs(axisVal),
+		&g_sdlInputbindStates.paxes[axis][side]))
+	{
+		// Special case for triggers, treated like digital buttons
+		if ((axis == BE_ST_CTRL_AXIS_LTRIGGER) || (axis == BE_ST_CTRL_AXIS_RTRIGGER))
+			BEL_ST_AltControlScheme_HandleEntry(&g_sdlControllerMappingActualCurr->defaultMapping, g_sdlLastAxisRawVal[axis], &g_sdlDefaultMappingBinaryState);
+	}
+}
+
 
 void BE_ST_PollEvents(void)
 {
@@ -302,27 +346,21 @@ void BE_ST_PollEvents(void)
 				break;
 
 			int axis = event.caxis.axis;
-			int axisVal = event.caxis.value;
-			int side = (axisVal < 0) ? 0 : 1;
 			if ((axis < 0) || (axis >= BE_ST_CTRL_AXIS_MAX))
 				break;
-			/* Note: We handle BOTH sides, in case axisVal == 0,
-			 * or alternatively, the sign of axisVal changes, so
-			 * "release/clear" events can be properly sent.
-			 * Ensure the release always precedes the press, though. */
-			BEL_ST_AltControlScheme_HandleEntry(
-				&g_sdlControllerMappingActualCurr->paxes[axis][1 - side],
-				0,
-				&g_sdlInputbindStates.paxes[axis][1 - side]);
-			if (!BEL_ST_AltControlScheme_HandleEntry(
-				&g_sdlControllerMappingActualCurr->paxes[axis][side],
-				abs(axisVal),
-				&g_sdlInputbindStates.paxes[axis][side]))
-				{
-					// Special case for triggers, treated like digital buttons
-					if ((axis == BE_ST_CTRL_AXIS_LTRIGGER) || (axis == BE_ST_CTRL_AXIS_RTRIGGER))
-						BEL_ST_AltControlScheme_HandleEntry(&g_sdlControllerMappingActualCurr->defaultMapping, axisVal, &g_sdlDefaultMappingBinaryState);
-				}
+			g_sdlLastAxisRawVal[axis] = event.caxis.value;
+			/* Apply soft 4-way dominance for this axis, then re-evaluate the
+			 * perpendicular stick axis too, since its suppression state may have
+			 * changed now that this axis moved. */
+			BEL_ST_HandleControllerAxisWithDominance(axis);
+			switch (axis)
+			{
+			case BE_ST_CTRL_AXIS_LX: BEL_ST_HandleControllerAxisWithDominance(BE_ST_CTRL_AXIS_LY); break;
+			case BE_ST_CTRL_AXIS_LY: BEL_ST_HandleControllerAxisWithDominance(BE_ST_CTRL_AXIS_LX); break;
+			case BE_ST_CTRL_AXIS_RX: BEL_ST_HandleControllerAxisWithDominance(BE_ST_CTRL_AXIS_RY); break;
+			case BE_ST_CTRL_AXIS_RY: BEL_ST_HandleControllerAxisWithDominance(BE_ST_CTRL_AXIS_RX); break;
+			default: break;
+			}
 
 			break;
 		}

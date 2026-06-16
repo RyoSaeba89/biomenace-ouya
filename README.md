@@ -1,127 +1,128 @@
-# ReflectionHLE
+# Bio Menace for OUYA
 
-ReflectionHLE, known for years as Reflection Keen, is a project consisting
-of source ports of DOS games, all being inspired by the Chocolate Doom port.
-These ports use a common codebase, consisting of the ReflectionHLE backend
-and third-party code.
+A native OUYA port of **Bio Menace** (Apogee, 1993), built on top of
+[ReflectionHLE](https://github.com/ReflectionHLE/ReflectionHLE) (the source port
+of the id Tech "Keen Galaxy" / Catacomb engine by NY00123, using K1n9_Duk3's
+reconstructed Bio Menace source code).
 
-The source ports in question are:
-- Reflection Keen Dreams (KDreams), a Keen Dreams port.
-- Reflection Catacomb 3-D (Cat3D), which includes ports of
-Catacomb 3-D (The Descent) and The Catacomb Adventure Series.
-- Reflection Wolfenstein 3D (Wolf3D), covering ports of Wolfenstein 3D,
-Spear of Destiny and Super 3-D Noah's Ark (DOS version).
-- Reflection BioMenace (BMenace), a port of BioMenace, aka Bio Menace.
+The three **freeware** episodes are bundled and auto-installed on first launch, so
+the app is playable out of the box — no file copying, no setup.
 
-## Terms of use
+> Upstream engine documentation is preserved in
+> [`README.upstream.md`](README.upstream.md).
 
-All corresponding license documents should be found under LICENSES.
+![Bio Menace running on OUYA](docs/screenshot.png)
 
-Since the covered ports are based on multiple codebases with
-varying licenses, the terms are described for each source port
-as a whole, as well as the differing components.
+---
 
-Note that these terms do not cover any original game data,
-which should be obtained separately.
+## Highlights
 
-The terms applying to the source ports:
+- **Native** SDL2 + GLES2 build for the OUYA (Android 4.1.2 / API 16 / Tegra 3,
+  `armeabi-v7a`). No emulation, no DOSBox.
+- **All 3 freeware episodes bundled** (Dr. Mangle's Lab, The Hidden Lab, Master
+  Cain) — CRC-verified against the engine's game-version table and copied into the
+  app's private storage on first run; the launcher auto-detects them.
+- Appears in the **OUYA "Games" menu** with cover art (`tv.ouya.intent.category.GAME`
+  + 732×412 `ouya_icon.png`).
+- **OUYA-tuned controls**: analog-stick "soft 4-way" dominance (so you can crouch
+  reliably), audio at full volume, and a menu/quit button mapped to the right-stick
+  click (the OUYA pad has no Start/Back button).
 
-- Reflection KDreams, Reflection Cat3D, Reflection Wolf3D
-and Reflection BMenace are all released under the GNU GPLv2+.
-See gpl-2.0.txt for more details.
+---
 
-The terms applying to each component separately:
+## Controls
 
-- The ported Keen Dreams, Catacomb 3-D, The Catacomb Adventures Series and
-Wolfenstein 3D codebases are released under the GNU GPLv2+. See gpl-2.0.txt.
+| Input | Action |
+|-------|--------|
+| Left stick / D-pad ← → | Walk |
+| Down | Crouch |
+| Up | Use / climb / throw |
+| **O** (A) | Jump |
+| **L1** | Shoot |
+| **R1** | Grenade |
+| **U** (X) | Stats |
+| **Y** | Look up |
+| **A** (B) | Look down |
+| **R2** | Score box |
+| **L2** | Function keys |
+| Left-stick click (L3) | Debug keys |
+| **Right-stick click (R3)** | **Menu / Esc** — open the in-game menu to **Save, Load, Quit** |
 
-- The ported Wolfenstein 3D code is also available under the original
-terms for the Wolfenstein 3D sources from 1995. See id-wolf3d.txt.
+> The OUYA controller has no physical Start/Back button, so **R3 (right-stick
+> click)** is mapped to Esc. Press it to open the in-game menu where you can save,
+> load, change options, or **quit back to the game-selection launcher**.
 
-- The reconstructed BioMenace sources, based in part on game and
-actor code from Keen Dreams, ID Engine files from Catacomb 3-D and the text
-view code from Wolfenstein 3D, had the GNU GPLv2+ assigned by `K1n9_Duk3`.
-These sources were further used under permission for a commercial project,
-BioMenace Remastered, while also applying the original licensed granted
-to Jim Norwood back in the 1990s.
-As for ReflectionHLE, The assumption was that the reconstructed
-sources could be used under the GNU GPLv2+. See gpl-2.0.txt.
+### Chapter selection
 
-- The ReflectionHLE backend is released under the 3-Clause BSD License.
-See bsd-3-clause-template.txt for a general license template. For the exact
-contents you should consult the top of any relevant file from the source code,
-although the template's form was originally used as a base.
+The app boots into the ReflectionHLE launcher ("Select game"), which lists
+**Bio Menace Ep1 / Ep2 / Ep3**. Pick one to play. To return here from a game,
+press **R3 → Quit**.
 
-- Nuked OPL3 is released under the GNU LGPLv2.1+. See lgpl-2.1.txt.
+---
 
-- The included depklite implementation, a modification of ExeUnpacker,
-is released under the MIT License. See mit-opentesarena.txt for details.
+## Building
 
-- The included CRC-32 implementation is in the public domain. The same
-applies to the modified unlzexe source (based on UNLZEXE.DOC from v0.4).
+Requirements (host: Windows, but Linux/macOS work too):
 
-## How to run a game
+- Android SDK with **NDK 23.2.8568313** and `build-tools` / `platform-tools`
+- **JDK 11** (Android Gradle Plugin 7.0.3 requires it)
+- **SDL 2.0.18** source tree (the version this port targets; still supports
+  `minSdkVersion 16`)
 
-Note that ReflectionHLE does not include game data, which you'll have to
-obtain separately.
+Setup:
 
-Depending on the environment (e.g., operating system) in which ReflectionHLE
-is used, you might be able to use the ReflectionHLE launcher and/or
-a command-line interface. Even if you prefer to skip the launcher,
-it may assist you when you want to tell ReflectionHLE where
-to locate compatible game data.
+1. Clone this repo.
+2. Download the SDL 2.0.18 source and either symlink or junction it into the jni
+   folder, plus a link back to this tree:
+   ```
+   src/android-project/reflectionhle/jni/SDL            -> <SDL-2.0.18 source>
+   src/android-project/reflectionhle/jni/ReflectionHLE  -> <this repo root>
+   ```
+   (On Windows, `New-Item -ItemType Junction` works without admin rights.)
+3. The SDL Java activity tree (`org/libsdl/app/...`) is already vendored under
+   `src/android-project/reflectionhle/src/main/java`.
+4. Build:
+   ```
+   cd src/android-project
+   set JAVA_HOME=<path to JDK 11>
+   set ANDROID_HOME=<path to Android SDK>
+   ./gradlew assembleDebug
+   ```
+   The APK is produced at
+   `reflectionhle/build/outputs/apk/debug/reflectionhle-debug.apk`.
 
-ReflectionHLE may autodetect existing game installations
-in specific locations which are internally scanned. You can
-also use the launcher to add other locations with game installations.
+Install over the network (OUYA in dev mode):
 
-### Using an application icon or executable
+```
+adb connect <ouya-ip>:5555
+adb install -r reflectionhle-debug.apk
+```
 
-If you start ReflectionHLE by pressing on an application icon or executable,
-the ReflectionHLE launcher should appear. Here, you can see which
-game versions are supported, and which game files are
-required for each such version.
+---
 
-In addition to autodetected game installations, you can use the launcher
-to select a directory with compatible game data. Once it's confirmed
-such data is found, it'll be remembered for later uses.
+## Game data
 
-Note that if you use an external launcher or shortcut which adds additional
-command-line arguments, this may change the behaviors. More details are
-given under following instructions for using a command-line interface.
+- The **freeware** episode files (3D Realms released Bio Menace as freeware in 2005)
+  are bundled under `src/android-project/reflectionhle/src/main/assets/gamedata/biomenace`
+  and auto-installed to
+  `/sdcard/Android/data/com.reflectionhle/files/user_gameinsts/biomenace` on first run.
+- To add the **registered** versions (BYO data), drop a supported Bio Menace
+  installation into a folder on the device's storage and select it from the
+  launcher ("Select game" → browse).
 
-### Using a command-line interface
+---
 
-You can also start ReflectionHLE from a command-line interface,
-like Windows' Command Prompt. Doing so without passing additional arguments
-should generally be the same as using an application icon, albeit there
-can be differences that vary by the environment.
+## Credits & license
 
-If you pass at least one additional argument, a game can be started without
-going through the launcher, unless you use -fulllauncher or -softlauncher.
+- **ReflectionHLE** engine © NY00123 and contributors.
+- **Reconstructed Bio Menace source** © K1n9_Duk3, based on id Tech / Catacomb 3-D
+  (Flat Rock Software), Keen Dreams (Javier M. Chavez) and Wolfenstein 3-D (id
+  Software).
+- **Bio Menace** © Apogee Software / 3D Realms (freeware data).
+- **SDL2** © the SDL contributors (zlib license).
+- Engine code is **GPLv2+** (Bio Menace game code) and BSD (ReflectionHLE backend);
+  see `LICENSES/` and `COPYING`.
 
-If -passorigargs is used, the arguments that follow it are passed
-to the game as-is. The exact meanings of them can vary by the game.
-
-You can use -gamever <VER> for selecting a specific game version.
-To show a list of supported game versions, use -listgamevers
-as the only command-line argument.
-
-To read about more options, you can use -? as the sole command-line argument.
-
-### Skipping the launcher
-
-If you simply want to start a game while skipping the launcher,
-you can use the command-line arguments -gamever <VER>,
-or alternatively, use -passorigargs with no other argument.
-
-Note that you should first make sure that ReflectionHLE knows where to
-find compatible game data. See above for locating data via the launcher.
-
-## How to build from the source code
-
-See COMPILING.md.
-
-## Acknowledgements
-
-See AUTHORS.md.
+This OUYA port only adds platform integration, controller tuning, audio level fix,
+bundled freeware data with auto-install, and packaging — see
+[`docs/OUYA_PORT.md`](docs/OUYA_PORT.md) for the full list of changes.

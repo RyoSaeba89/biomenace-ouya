@@ -1,0 +1,20 @@
+# --- Ouya port build / local artifacts (not source) ---
+
+# Downloaded build dependencies (SDL 2.0.18 source, JDK, freeware zip, etc.)
+/deps/
+
+# Gradle / Android build outputs
+src/android-project/.gradle/
+src/android-project/local.properties
+src/android-project/reflectionhle/build/
+src/android-project/reflectionhle/.cxx/
+src/android-project/reflectionhle/libs/
+
+# jni symlinks/junctions created at setup time (point outside the repo)
+src/android-project/reflectionhle/jni/SDL
+src/android-project/reflectionhle/jni/ReflectionHLE
+
+# Dev scratch
+/build_log*.txt
+/bm_shot*.png
+*.apk

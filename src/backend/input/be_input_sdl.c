@@ -8,7 +8,9 @@
 #ifdef __cplusplus
 extern
 #endif
-const int g_sdlJoystickAxisBinaryThreshold = 16384, g_sdlJoystickAxisDeadZone = 3200, g_sdlJoystickAxisMax = 32767, g_sdlJoystickAxisMaxMinusDeadZone = 32767-3200;
+// Ouya tuning: lowered binary threshold from 16384 (50%) to 9000 (~27%) so diagonal
+// stick input (e.g. crouch while walking right) registers without near-full deflection.
+const int g_sdlJoystickAxisBinaryThreshold = 9000, g_sdlJoystickAxisDeadZone = 3200, g_sdlJoystickAxisMax = 32767, g_sdlJoystickAxisMaxMinusDeadZone = 32767-3200;
 
 SDL_Joystick *g_sdlJoysticks[BE_ST_MAXJOYSTICKS];
 SDL_GameController *g_sdlControllers[BE_ST_MAXJOYSTICKS];

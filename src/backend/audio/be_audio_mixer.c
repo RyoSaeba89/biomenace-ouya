@@ -165,7 +165,10 @@ BE_ST_AudioMixerSource *BEL_ST_AudioMixerAddSource(
 		src->vol[0] = src->vol[1] = 1.0;
 	else
 	{
-		src->sbVolBits = (g_refKeenCfg.sb < SOUNDBLASTER_SB16) ? 0x99 : 0xCC;
+		// Ouya tuning: default the emulated SB Pro/16 FM+digi mixer to full volume.
+		// The hardware-accurate power-on defaults (0x99/0xCC) map to ~0.25 in the
+		// vol tables, making ALL audio (OPL music, SFX, PC speaker) ~4x too quiet.
+		src->sbVolBits = 0xFF;
 		src->vol[0] = g_stAudioMixer.sbVolTable[src->sbVolBits>>4];
 		src->vol[1] = g_stAudioMixer.sbVolTable[src->sbVolBits&15];
 	}
