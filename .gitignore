@@ -18,3 +18,8 @@ src/android-project/reflectionhle/jni/ReflectionHLE
 /build_log*.txt
 /bm_shot*.png
 *.apk
+
+# Release signing (secrets / local)
+src/android-project/keystore.properties
+*.jks
+*.keystore
