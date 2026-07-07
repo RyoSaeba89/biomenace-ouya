@@ -16,8 +16,8 @@ android {
         }
         minSdkVersion 16
         targetSdkVersion 31
-        versionCode 102
-        versionName "1.1"   // versionCode 102: applicationId rename to com.ryo.biomenaceouya
+        versionCode 103
+        versionName "1.1"   // versionCode 103: keep literal res paths so the store can extract ouya_icon.png
         externalNativeBuild {
             // ndkBuild {
             //    arguments "APP_PLATFORM=android-16"
